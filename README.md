@@ -1,0 +1,74 @@
+# AHC 用 C# コピペライブラリ
+
+C# / .NET 9。各 [snippets](snippets) のファイルを **先頭の出典 URL ごと Program.cs の末尾**（Myon クラスの外側）に貼る。追加の using、外部パッケージ、他のスニペットへの依存はない。
+
+最初から 1 ファイルで試すなら **[焼きなましの完成例](examples/Anneal.cs)** または **[ビームサーチの完成例](examples/Beam.cs)** を丸ごとコピーして、先頭の Myon を書き換える。必要なクラスはすでに下に入っている。
+
+AI を使って作成したコード。コンテスト開始前に公開された版を使い、該当部分の URL コメントを残すこと。利用時は各大会の規定と [短期 AHC 生成 AI 利用ルール](https://info.atcoder.jp/entry/short-ahc-llm-rules-ja) を確認する。
+
+## 焼きなまし · [Annealing.cs](snippets/Annealing.cs)
+
+既存の開始済み Stopwatch sw、制限ミリ秒 LIMIT を使う例。最大化では **新評価 − 旧評価**、最小化では **旧コスト − 新コスト** を渡す。
+
+```cs
+var sa = new Annealing(100, 0.2, seed: 42);
+for (int iter = 0; ; ++iter)
+{
+    if ((iter & 255) == 0)
+    {
+        double t = sw.Elapsed.TotalMilliseconds / LIMIT;
+        if (t >= 1) break;
+        sa.Update(t);
+    }
+    // 問題ごとの近傍を生成し、変更前に差分を計算する例
+    var move = MakeMove();
+    double gain = CalcGain(move);
+    if (!sa.Accept(gain)) continue;
+    Apply(move);
+    score += gain;
+    if (score > bestScore) { bestScore = score; SaveBest(); }
+}
+```
+
+- 改善・同点は即受理。悪化幅 d のときは d < 温度 × (−log U) を判定する。−log U は静的な 65,536 要素の表（512 KiB）に一度だけ作る。Accept 内に Exp、Log、除算はない。確率は離散近似で、d が温度の約 11.78 倍を超える場合は受理しない。
+- Update は幾何冷却。Exp は温度更新時だけ。重い近傍なら更新間隔を狭める。典型的な悪化幅 d を確率 p で通したいときの温度は −d / log(p)。
+- 先に状態を変更して評価する場合は、棄却時に必ず戻す。最良解は別に保存する。[2-opt 例](examples/Anneal.cs) は距離 4 本で差分を計算する。
+
+## ビームサーチ · [BeamSearch.cs](snippets/BeamSearch.cs)
+
+[グリッド探索例](examples/Beam.cs) の Mode 定数を変えるだけで切り替え可能。幅 1 なら貪欲法。
+
+```cs
+var result = BeamSearch.Run<State, Move>(
+    initial, depth: 100, width: 500, mode: BeamSearch.Mode.Tree,
+    expand: Expand, apply: Apply, clone: s => s.Copy(), undo: Undo,
+    deduplicate: true, stop: () => sw.ElapsedMilliseconds >= LIMIT,
+    initialScore: initial.Score);
+foreach (var m in result.Moves) Apply(initial, m);
+```
+
+| モード | 必須の処理 | 向いている状況 |
+|---|---|---|
+| Mode.Copy | clone で独立した State を返す | 状態が小さい、巻き戻しが複雑。選ばれた候補だけ複製する |
+| Mode.Tree | undo で直前の apply を完全に戻す | 大きな盤面の一部だけが変わる。1 個の State で木を深さ優先に巡回する |
+
+- State は class。Move は小さい readonly record struct が便利。Copy の場合、変更する配列の共有に注意。Tree の場合、評価値やハッシュも含めて戻す。共通の一本道は適用を維持し、不要な枝は刈る。正常終了時には初期状態が戻る。
+- Expand(State s, Action<Move, double, ulong> emit) の中で各合法手について emit(手, 遷移後の評価値, 遷移後のハッシュ) を呼ぶ。評価値は大きいほど良い。最小化なら符号を反転する。差分だけを渡さない。Expand 終了時には s を元に戻す。
+- deduplicate の既定は false。このときハッシュは 0 でよい。true なら同じ層の同じハッシュから最高評価の 1 件を残す。将来の遷移に影響する情報をすべてハッシュに含める。衝突は区別できない。
+- 候補は幅 W のヒープで選別し、候補あたり最悪 O(log W)。操作履歴は最大 O(深さ × W)。木上版は分岐が根元に多く残ると往復が増える。
+- stop は各層の開始前に確認する。最後の 1 層と出力の時間を確保する。時間切れ・候補なしなら最後に完成した層の最高評価と手順を返す。**Moves.Length が目標深さに届いたか確認すること。** 途中で終了できる問題では終了解を別途保存する。
+
+## 補助クラス
+
+| ファイル | 用途 |
+|---|---|
+| [AhcRandom.cs](snippets/AhcRandom.cs) | 固定 seed。Next(n) は 0 以上 n 未満、Pair(n) は異なる 2 添字。Shuffle、NextULong、NextDouble |
+| [SearchTimer.cs](snippets/SearchTimer.cs) | new SearchTimer(1800) で開始。Progress は 0～1、Remaining はミリ秒。stop: timer.Expired |
+| [IntSet.cs](snippets/IntSet.cs) | 整数集合の追加・削除・添字アクセス・全消去が O(1)。候補集合からランダム抽出 |
+| [Zobrist.cs](snippets/Zobrist.cs) | 盤面のハッシュ。h = z.Change(h, i, oldValue, newValue) で差分更新 |
+| [GridBfs.cs](snippets/GridBfs.cs) | 4 近傍の事前計算、多始点 BFS、経路復元。grid.Run([start]) の後に grid.Path(goal) |
+| [RollbackUnionFind.cs](snippets/RollbackUnionFind.cs) | 連結判定とサイズ管理。Snapshot から追加した辺を Rollback で取り消す |
+
+## 検証
+
+.NET 9 SDK で `dotnet run -c Release --project tests`。単一ファイル例の埋め込み内容の一致、ビルドと実行も含める場合は `bash tests/check.sh`。
