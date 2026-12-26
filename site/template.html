@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHC ライブラリ | chokudai</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172d33;background:#f7f9f8;font:15px/1.6 system-ui,sans-serif;--green:#00735b;--line:#dce4e1}
+button,input{font:inherit;color:inherit}button,a{cursor:pointer}button{border:none;background:none;padding:0}button:hover,a:hover{color:var(--green);text-decoration:underline}a{color:inherit}header{background:white;border-bottom:1px solid var(--line)}
+main,header>div{max-width:1100px;margin:auto;padding:0 26px}header>div,.row,nav,summary,article,.bar,.tools{display:flex;align-items:center;gap:14px}header>div{height:64px;font-weight:650}header a{font-size:14px;margin-left:auto;text-decoration:none}
+.logo{font:bold 17px monospace;background:#123a37;color:#73f6bf;padding:7px;border-radius:9px}
+main{padding-bottom:115px}.hero{padding:38px 0 24px;position:relative}h1{font-size:clamp(28px,4vw,40px);margin:0;letter-spacing:-1px}p{margin:4px 0;color:#50666b}.art{position:absolute;right:8px;top:24px;width:222px}
+.search{background:white;display:flex;align-items:center;padding:0 18px;gap:12px;border:1px solid #adbfba;box-shadow:0 3px 8px #15372708;border-radius:12px}.search:focus-within{outline:2px solid #07977a}input[type=search]{width:100%;height:57px;outline:0;border:0;background:none;font-size:16px}kbd{border:1px solid var(--line);border-radius:5px;padding:1px 8px;color:#60716c}
+.tools{flex-wrap:wrap;margin:12px 0 25px;color:var(--green);font-size:13px;gap:8px 16px}.tools span{color:#687977}
+nav{flex-wrap:wrap;gap:6px;margin-bottom:15px}nav button{padding:6px 14px;border-radius:24px;font-size:14px;font-weight:600}nav [aria-pressed=true]{background:#173b38;color:white}#count{margin-left:auto;color:#627574;font-size:13px}
+section{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:white}
+article{padding:17px 20px;gap:17px}article+article{border-top:1px solid var(--line)}article:hover{background:#f8fbfa}article:has(:checked){background:#edfbf5}
+input[type=checkbox],.pad{flex:none;width:17px;height:17px;margin:0;accent-color:var(--green);cursor:pointer}
+.info{flex:1;min-width:0}.title{font-size:17px;text-align:left;font-weight:700}.info p{font-size:14px;margin:3px 0 0}
+.kind{font-size:12px;color:var(--green);background:#e3f5ee;padding:3px 8px;border-radius:5px;font-weight:600;white-space:nowrap}
+code{font:13px monospace;color:#607776;overflow-wrap:anywhere}.row{gap:10px;flex-wrap:wrap}
+.btn{background:white;font-size:14px;border:1px solid #ccdad6;border-radius:8px;font-weight:600;padding:8px 13px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.btn:hover{border-color:var(--green);text-decoration:none}.primary{background:var(--green);color:white;border:0}.primary:hover{background:#005a46;color:white}
+.bar,dialog{box-shadow:0 10px 40px #102a3430;border:1px solid var(--line);background:white;border-radius:14px}
+.bar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(95%,760px);padding:14px 18px}.bar span{flex:1;max-height:70px;overflow:auto;font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}dialog{width:min(94vw,920px);color:inherit;padding:22px}dialog::backdrop{background:#10283177}dialog h2{margin:0;flex:1}dialog p{margin:16px 0}pre{font:14px/1.6 monospace;overflow:auto;color:#d9f7eb;background:#112d31;border-radius:10px;padding:16px;max-height:55vh;tab-size:4}
+#toast{position:fixed;bottom:115px;left:50%;transform:translateX(-50%);background:#153835;color:white;padding:10px 20px;border-radius:9px;text-align:center;min-width:245px}footer{color:#586f70;font-size:13px;margin-top:22px}
+@media(max-width:730px){main,header>div{padding-inline:14px}.hero{padding:20px 0}.art,kbd,header code{display:none}.tools{margin-bottom:14px}nav{gap:2px}nav button{padding:5px 8px}article{padding:14px 10px;gap:10px}.info p{font-size:13px}.row{gap:4px 9px}.btn{padding:8px}.title{font-size:16px}article .btn svg{display:none}.bar{gap:10px;padding:10px}.bar span{font-size:11px}dialog{padding:12px}dialog h2{font-size:17px}input[type=search]{font-size:16px}.search{padding:0 10px}}
+</style>
+<header><div><span class="logo">&lt;/&gt;</span>chokudai <code>/ ai-competitive-programming-library</code><a href="https://github.com/chokudai/ai-competitive-programming-library">GitHub ↗</a></div></header>
+<main>
+<div class="hero"><h1>AHC ライブラリ</h1><p>C# / .NET 9　チェックしたクラスを出典 URL ごとまとめてコピーできます。</p>
+<svg class="art" viewBox="0 0 240 100" fill="none" stroke="#bad2ca" stroke-width="2" aria-hidden="true">
+<path d="M10 50L78 20L148 10M78 20L148 42M10 50L78 80L148 64L219 43M78 80L148 92M148 42L219 14M148 42L219 72"/>
+<path d="M10 50L78 20L148 42L219 14" stroke="#009d75" stroke-width="4"/>
+<g fill="white"><circle cx="78" cy="80" r="6"/><circle cx="148" cy="10" r="6"/><circle cx="148" cy="64" r="6"/><circle cx="148" cy="92" r="6"/><circle cx="219" cy="43" r="6"/><circle cx="219" cy="72" r="6"/></g>
+<g fill="#00735b" stroke="#f7f9f8" stroke-width="3"><circle cx="10" cy="50" r="9"/><circle cx="78" cy="20" r="9"/><circle cx="148" cy="42" r="9"/><circle cx="219" cy="14" r="10"/></g></svg></div>
+<div class="search"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="q" aria-label="ライブラリを検索" placeholder="手法・用途・クラス名で検索" autocomplete="off"><kbd>/</kbd></div>
+<div class="tools"><span>検索例</span><button>木上ビーム</button><button>配列コピーが重い</button><button>局所解から抜けたい</button><button>マッチング</button></div>
+<nav><span id="count" aria-live="polite"></span></nav>
+<section id="list"></section>
+<footer>タイトルを押すと使い方とコードが開きます。完成例は単独で使う Program.cs です。<br>AI を用いて作成したコードです。大会開始前の公開版を使い、<a href="https://info.atcoder.jp/entry/short-ahc-llm-rules-ja">大会のルール</a>を確認してください。</footer>
+</main>
+<div class="bar" hidden><span></span><button id="reset">解除</button><button id="bundle" class="primary btn"></button></div>
+<dialog><div class="row"><h2></h2><button class="btn" id="close">閉じる ×</button></div><p></p><div class="row"><button class="primary btn" id="copy">コピー</button><a target="_blank" rel="noopener">出典 ↗</a></div><pre tabindex="0"></pre></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const data=/*CATALOG*/;
+const $=s=>document.querySelector(s), q=$('#q'), dialog=$('dialog'), chosen=new Set();
+let group='すべて', timeout;
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s._-]/g,'');
+const icon='<svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2H13V4"/></svg>';
+function preview(title,hint,code,url){
+ $('h2').textContent=title; $('dialog p').textContent=hint;
+ $('dialog a').hidden=!url; $('dialog a').href=url||'';
+ $('pre').textContent=code; $('#copy').onclick=()=>copy(code);
+ if(!dialog.open)dialog.showModal();
+ $('pre').scrollTo(0,0);
+}
+async function copy(code){
+ try{await navigator.clipboard.writeText(code)}
+ catch{
+  preview('手動でコピー','選択したコードを Ctrl+C または ⌘C でコピーしてください。',code);
+  getSelection().selectAllChildren($('pre'));return;
+ }
+ const toast=$('#toast'); (dialog.open?dialog:document.body).append(toast);
+ toast.textContent='出典 URL ごとコピーしました';toast.hidden=false;
+ clearTimeout(timeout);timeout=setTimeout(()=>toast.hidden=true,1800);
+}
+function update(){
+ $('.bar').hidden=!chosen.size;
+ $('.bar span').textContent=[...chosen].map(x=>x.name).join(' · ');
+ $('#bundle').textContent=chosen.size+' 件をまとめてコピー';
+}
+function render(){
+ const terms=q.value.trim().split(/\s+/).map(norm);
+ const results=data.filter(e=> (group==='すべて'||group===e.group)&&terms.every(t=>norm([e.name+'.cs',e.title,e.group,e.desc,e.keywords,e.hint].join(' ')).includes(t)));
+ $('#count').textContent=results.length+' 件';
+ for(const b of document.querySelectorAll('nav button')) b.setAttribute('aria-pressed',b.textContent===group);
+ const list=$('#list');list.replaceChildren();
+ if(!results.length){
+  list.innerHTML='<article>該当するコードがありません。<button class="btn">条件をクリア</button></article>';
+  list.querySelector('button').onclick=()=>search('');return;
+ }
+ for(const e of results){
+  const el=document.createElement('article');
+  el.innerHTML=(e.group==='完成例'?'<span class="pad"></span>':'<input type="checkbox" aria-label="'+e.name+' を選択">')+
+   '<div class="info"><div class="row"><span class="kind">'+e.group+'</span><button class="title">'+e.title+'</button><code>'+e.name+'.cs</code></div><p>'+e.desc+'</p></div><button class="btn">'+icon+'コピー</button>';
+  const check=el.querySelector('input');
+  if(check){check.checked=chosen.has(e);check.onchange=()=>{check.checked?chosen.add(e):chosen.delete(e);update()}}
+  el.querySelector('.title').onclick=()=>preview(e.title,e.hint,e.code,e.url);
+  el.querySelector('.btn').onclick=()=>copy(e.code);
+  list.append(el);
+ }
+}
+function search(text){group='すべて';q.value=text;render()}
+for(const g of new Set(['すべて',...data.map(e=>e.group)])){
+ const b=document.createElement('button');b.textContent=g;b.onclick=()=>{group=g;render()};$('#count').before(b);
+}
+for(const b of document.querySelectorAll('.tools button'))b.onclick=()=>search(b.textContent);
+$('#close').onclick=()=>dialog.close();
+$('#bundle').onclick=()=>copy([...chosen].map(e=>e.code).join('\n'));
+$('#reset').onclick=()=>{chosen.clear();update();render()};
+q.oninput=render;
+document.onkeydown=e=>{if(e.key==='/'&&!dialog.open&&document.activeElement!==q){e.preventDefault();q.focus();q.select()}};
+render();
+</script>
+</html>

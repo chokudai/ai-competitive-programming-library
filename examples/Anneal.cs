@@ -1,4 +1,4 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/examples/Anneal.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/examples/Anneal.cs
 // 例題：対称巡回セールスマン問題。入力 N と N 組の x y。出力は 0 始まりの巡回順。
 // 2-opt の差分評価、受理時のみ変更、ベスト解の保存。座標は 0～1000 程度を想定。
 public class Myon
@@ -57,7 +57,7 @@ public class Myon
         System.Console.WriteLine(string.Join(" ", best));
     }
 }
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/Annealing.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/Annealing.cs
 // 最大化なら Accept(newScore - score)、最小化なら Accept(cost - newCost)。
 public sealed class Annealing
 {
@@ -96,12 +96,18 @@ public sealed class Annealing
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
     public bool Accept(double gain)
     {
-        if (gain >= 0) return true;
+        return gain >= 0 || -gain < DrawLossLimit();
+    }
+
+    // 近傍ごとに一度だけ引く。悪化幅の下界が limit 以上になったら評価を打ち切れる。
+    // 最終判定は loss < limit。同じ近傍に Accept を再度呼ばない。
+    public double DrawLossLimit()
+    {
         uint x = random;
         x ^= x << 13;
         x ^= x >> 17;
         random = x ^= x << 5;
-        return -gain < Temperature * thresholds[x >> 16];
+        return Temperature * thresholds[x >> 16];
     }
 }
 // Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/SearchTimer.cs

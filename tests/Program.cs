@@ -106,4 +106,52 @@ uf.Union(0, 2);
 Check(uf.Size(3) == 4 && !uf.Union(0, 1));
 uf.Rollback(mark);
 Check(uf.Components == 3 && uf.Size(1) == 2 && uf.Size(3) == 1);
+var undo = new UndoArray<int>(2);
+undo[1] = 3;
+undo.Commit();
+undo[1] = 4;
+int saved = undo.Mark;
+undo[1] = 8;
+undo[0] = 9;
+undo.Undo(saved);
+Check(undo[1] == 4 && undo[0] == 0);
+undo.Undo(0);
+Check(undo[1] == 3);
+var picker = new WeightedPicker(0, 2, 0, 3, 0);
+Check(picker.Pick(0) == 1 && picker.Pick(0.4) == 3 && picker.Pick(Math.BitDecrement(1)) == 3);
+var visit = new VisitStamp(4);
+Check(visit.Add(2) && !visit.Add(2));
+visit.Clear();
+Check(!visit.Seen(2));
+var multi = MultiStart.Run<int>(4, 10000, (i, progress) => (i, -(i-2)*(i-2)));
+Check(multi.Solution == 2 && multi.Score == 0);
+var s1 = new Annealing(5, 1);
+var s2 = new Annealing(5, 1);
+for (int t = 0; t < 1000; ++t) Check(s1.Accept(-3) == (3 < s2.DrawLossLimit()));
+for (int t = 0; t < 120; ++t)
+{
+    int n = 1 + rnd.Next(5), m = n + rnd.Next(3);
+    var costs = new long[n,m];
+    for (int i = 0; i < n; ++i)
+        for (int j = 0; j < m; ++j) costs[i,j] = rnd.Next(31) - 15;
+    long Brute(int i, int mask) => i == n ? 0 :
+        Enumerable.Range(0, m).Where(j => (mask & (1 << j)) == 0)
+        .Min(j => costs[i,j] + Brute(i+1, mask | (1 << j)));
+    var (c, col) = Hungarian.Solve(costs);
+    Check(col.Distinct().Count() == n && c == Brute(0, 0) && c == col.Select((j,i) => costs[i,j]).Sum());
+    var tour = Enumerable.Range(0, 10).ToArray();
+    rnd.Shuffle(tour);
+    double D(int i, int j) => Math.Abs(i - j);
+    double Length() => tour.Select((v,i) => D(v,tour[(i+1)%10])).Sum();
+    for (int i = 0; i < 10; ++i)
+        for (int j = i; j < 10; ++j)
+        {
+            double expected = Length() - TwoOpt.Gain(tour,i,j,D);
+            Array.Reverse(tour,i,j-i+1);
+            Check(Length() == expected);
+        }
+    int[] old = (int[])tour.Clone();
+    TwoOpt.DoubleBridge(tour,2,5,9);
+    Check(tour.SequenceEqual(old[..2].Concat(old[9..]).Concat(old[5..9]).Concat(old[2..5])));
+}
 Console.WriteLine("All checks passed");

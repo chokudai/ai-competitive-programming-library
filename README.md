@@ -1,5 +1,7 @@
 # AHC 用 C# コピペライブラリ
 
+**[キーワードで検索・出典付きでまとめてコピー](https://chokudai.github.io/ai-competitive-programming-library/)**
+
 C# / .NET 9。各 [snippets](snippets) のファイルを **先頭の出典 URL ごと Program.cs の末尾**（Myon クラスの外側）に貼る。追加の using、外部パッケージ、他のスニペットへの依存はない。
 
 最初から 1 ファイルで試すなら **[焼きなましの完成例](examples/Anneal.cs)** または **[ビームサーチの完成例](examples/Beam.cs)** を丸ごとコピーして、先頭の Myon を書き換える。必要なクラスはすでに下に入っている。
@@ -68,6 +70,21 @@ foreach (var m in result.Moves) Apply(initial, m);
 | [Zobrist.cs](snippets/Zobrist.cs) | 盤面のハッシュ。h = z.Change(h, i, oldValue, newValue) で差分更新 |
 | [GridBfs.cs](snippets/GridBfs.cs) | 4 近傍の事前計算、多始点 BFS、経路復元。grid.Run([start]) の後に grid.Path(goal) |
 | [RollbackUnionFind.cs](snippets/RollbackUnionFind.cs) | 連結判定とサイズ管理。Snapshot から追加した辺を Rollback で取り消す |
+| [MultiStart.cs](snippets/MultiStart.cs) | 多点スタート。残り時間を再配分し、最大評価の試行を採用 |
+| [WeightedPicker.cs](snippets/WeightedPicker.cs) | 複数の近傍を任意の比率で選択 |
+| [TwoOpt.cs](snippets/TwoOpt.cs) | 対称巡回路の 2-opt 差分評価と double bridge キック |
+| [UndoArray.cs](snippets/UndoArray.cs) | 配列への変更だけを記録してまとめて取り消す |
+| [VisitStamp.cs](snippets/VisitStamp.cs) | 世代番号で visited の初期化を省略 |
+| [Hungarian.cs](snippets/Hungarian.cs) | 最小費用の一対一割当。長方形にも対応 |
+
+## 探索の工夫と参考記事
+
+- [AHC020 2位解説](https://atcoder.jp/contests/ahc020/editorial/6584) のように何度か初期解を作り直す場合は、`MultiStart.Run<State>(4, 1800, (i, progress) => Solve(i, progress))`。試行ごとに seed を変え、Solve 内で progress() が 1 に達したら終了する。解は試行間で共有しない。
+- [焼きなましの足切り](https://qiita.com/thun-c/items/ecd438fde4d237b1f7bc) を使う場合は、評価前に `double limit = sa.DrawLossLimit();` を 1 回だけ実行。悪化幅の下界が limit 以上なら棄却できる。最終判定も `loss < limit` を使い、Accept で引き直さない。後から改善する可能性のある途中値をそのまま下界にしない。
+
+## 検索ページの更新
+
+`site/catalog.txt` に検索語と使い方を記入し、`python3 site/build.py` で `docs/index.html` を再生成する。各クラスの先頭にはその内容と一致する公開タグの URL を記載。変更のないクラスは旧版の URL を維持する。
 
 ## 検証
 
