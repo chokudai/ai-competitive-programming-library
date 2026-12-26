@@ -18,6 +18,9 @@ check_example() {
 check_example Beam BeamSearch
 dll="$temp/bin/Release/net9.0/Example.dll"
 test "$(printf '2 2 2\n1 2\n3 4\n' | dotnet "$dll")" = '2 3'
+sed -i 's/const BeamSearch.Mode Mode = BeamSearch.Mode.Tree;/const BeamSearch.Mode Mode = BeamSearch.Mode.Copy;/' "$temp/Program.cs"
+dotnet build "$temp/Example.csproj" -c Release --nologo
+test "$(printf '2 2 2\n1 2\n3 4\n' | dotnet "$dll")" = '2 3'
 check_example Anneal Annealing SearchTimer AhcRandom
 test "$(printf '4\n0 0\n1 1\n0 1\n1 0\n' | dotnet "$dll")" != '0 1 2 3'
 echo 'Examples passed'

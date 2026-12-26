@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/RollbackUnionFind.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/RollbackUnionFind.cs
+#region 【固定】RollbackUnionFind 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】頂点数を決め、仮に追加したい辺を指定する。
+// 例: var uf = new RollbackUnionFind(n); int mark = uf.Snapshot(); uf.Union(a, b); uf.Rollback(mark);
 // int mark = uf.Snapshot(); ... uf.Rollback(mark); で連結状態を復元。
 public sealed class RollbackUnionFind
 {
@@ -42,3 +45,4 @@ public sealed class RollbackUnionFind
         }
     }
 }
+#endregion

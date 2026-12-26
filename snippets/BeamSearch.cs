@@ -1,4 +1,8 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/BeamSearch.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/BeamSearch.cs
+#region 【固定】BeamSearch 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】State・Move・候補生成・評価・状態更新を書く。Tree は Undo、Copy は複製が必要。
+// 例: var result = BeamSearch.Run<State, Move>(start, depth, width, BeamSearch.Mode.Tree, Expand, Apply, undo: Undo);
+// 編集用テンプレート: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Beam.cs
 // 固定深さ・最大化。expand(state, emit) 内で emit(操作, 遷移後の評価値, 遷移後のハッシュ)。
 // Copy は clone、Tree は undo が必要。Tree は初期状態を一時変更し、正常終了時に戻す。
 public static class BeamSearch
@@ -209,3 +213,4 @@ public static class BeamSearch
         return (moves, score);
     }
 }
+#endregion

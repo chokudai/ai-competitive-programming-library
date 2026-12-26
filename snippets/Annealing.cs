@@ -1,4 +1,8 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/Annealing.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/Annealing.cs
+#region 【固定】Annealing 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】近傍と改善量を計算し、受理したときの更新と最良解の保存を書く。
+// 例: var sa = new Annealing(100, 0.1); // ループ内で sa.Update(progress); if (sa.Accept(gain)) Apply();
+// 編集用テンプレート: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Anneal.cs
 // 最大化なら Accept(newScore - score)、最小化なら Accept(cost - newCost)。
 public sealed class Annealing
 {
@@ -51,3 +55,4 @@ public sealed class Annealing
         return Temperature * thresholds[x >> 16];
     }
 }
+#endregion

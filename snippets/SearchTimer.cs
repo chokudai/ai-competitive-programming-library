@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/SearchTimer.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/SearchTimer.cs
+#region 【固定】SearchTimer 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】制限時間をミリ秒で指定し、探索ループに終了判定を置く。
+// 例: var timer = new SearchTimer(1800); while (!timer.Expired()) { Step(); }
 // 生成時に開始。既存の Stopwatch を使う場合は第2引数に渡す（開始時点からの総予算）。
 public sealed class SearchTimer
 {
@@ -15,3 +18,4 @@ public sealed class SearchTimer
     public double Progress => System.Math.Min(1, Elapsed / limit);
     public bool Expired() => Elapsed >= limit;
 }
+#endregion

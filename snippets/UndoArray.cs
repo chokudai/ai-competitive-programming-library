@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/UndoArray.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/UndoArray.cs
+#region 【固定】UndoArray 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】配列の型と長さを決め、試行の前後に記録・復元を入れる。
+// 例: var a = new UndoArray<int>(n); int mark = a.Mark; a[i] = value; a.Undo(mark);
 // 差分だけを記録。int mark = a.Mark; ... a.Undo(mark); で巻き戻す。
 // 要素自体の内部変更は追跡しない。数値や不変値向け。
 public sealed class UndoArray<T>
@@ -25,3 +28,4 @@ public sealed class UndoArray<T>
     // 現在の状態を新しい基準にする。過去の mark は無効。
     public void Commit() => changes.Clear();
 }
+#endregion

@@ -1,63 +1,110 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.2.0/examples/Anneal.cs
-// 例題：対称巡回セールスマン問題。入力 N と N 組の x y。出力は 0 始まりの巡回順。
-// 2-opt の差分評価、受理時のみ変更、ベスト解の保存。座標は 0～1000 程度を想定。
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Anneal.cs
+// 【編集】①～④ を自分の問題に置き換える。改善量はプラスが良い。
+// 【調整】時間・温度・乱数種。 【固定】Main の探索ループと末尾のクラスはそのまま。
+// 例題: 対称巡回セールスマン問題。入力 N と N 組の座標。出力は 0 始まりの巡回順。
 public class Myon
 {
-    public static void Main()
+    #region 【調整】時間・温度・乱数種
+    const int LimitMs = 1800;
+    const double StartTemp = 100, EndTemp = 0.1;
+    static readonly AhcRandom rnd = new AhcRandom(42);
+    #endregion
+
+    #region 【編集】① 入力・初期解・ベスト解
+    static int n;
+    static double[] x = null!, y = null!;
+    static int[] route = null!, best = null!;
+    static double cost, bestCost;
+    static double D(int a, int b)
     {
-        var timer = new SearchTimer(1800);
+        double dx = x[a] - x[b], dy = y[a] - y[b];
+        return System.Math.Sqrt(dx * dx + dy * dy);
+    }
+
+    // 探索できる場合は true。false の場合は初期解を出力する。
+    static bool Init()
+    {
         var input = System.Console.In.ReadToEnd().Split((char[]?)null, System.StringSplitOptions.RemoveEmptyEntries);
         int at = 0;
         int Read() => int.Parse(input[at++]);
-        int n = Read();
-        var x = new double[n];
-        var y = new double[n];
-        var route = new int[n];
+        n = Read();
+        x = new double[n];
+        y = new double[n];
+        route = new int[n];
         for (int i = 0; i < n; ++i)
         {
             x[i] = Read();
             y[i] = Read();
             route[i] = i;
         }
-        double D(int a, int b)
-        {
-            double dx = x[a] - x[b], dy = y[a] - y[b];
-            return System.Math.Sqrt(dx * dx + dy * dy);
-        }
-        var rnd = new AhcRandom(42);
-        var sa = new Annealing(100, 0.1);
-        double cost = 0;
+        cost = 0;
         for (int i = 0; i < n; ++i) cost += D(i, (i + 1) % n);
-        double bestCost = cost;
-        int[] best = (int[])route.Clone();
+        bestCost = cost;
+        best = (int[])route.Clone();
+        return n >= 4;
+    }
+    #endregion
 
-        for (int iter = 0; n >= 4; ++iter)
+    #region 【編集】② 近傍生成・差分評価
+    readonly record struct Move(int L, int R, double Gain);
+    // 無効な候補なら null。ここではまだ状態を変更しない。
+    // Gain は最小化なら旧コスト − 新コスト、最大化なら新評価 − 旧評価。
+    static Move? Propose()
+    {
+        var (l, r) = rnd.Pair(n);
+        if (l > r) (l, r) = (r, l);
+        if (r - l >= n - 2) return null;
+        int a = route[(l + n - 1) % n], b = route[l];
+        int c = route[r], d = route[(r + 1) % n];
+        double gain = D(a, b) + D(c, d) - D(a, c) - D(b, d);
+        return new Move(l, r, gain);
+    }
+    #endregion
+
+    #region 【編集】③ 受理時の更新・最良解の保存
+    static void Apply(Move m)
+    {
+        System.Array.Reverse(route, m.L, m.R - m.L + 1);
+        cost -= m.Gain;
+        if (cost < bestCost)
         {
-            if ((iter & 255) == 0)
+            bestCost = cost;
+            System.Array.Copy(route, best, n);
+        }
+    }
+    #endregion
+
+    #region 【編集】④ 出力
+    static void Output() => System.Console.WriteLine(string.Join(" ", best));
+    #endregion
+
+    #region 【固定】探索ループ
+    public static void Main()
+    {
+        var timer = new SearchTimer(LimitMs);
+        var sa = new Annealing(StartTemp, EndTemp);
+        if (Init())
+        {
+            for (int iter = 0; ; ++iter)
             {
-                double progress = timer.Progress;
-                if (progress >= 1) break;
-                sa.Update(progress);
-            }
-            var (l, r) = rnd.Pair(n);
-            if (l > r) (l, r) = (r, l);
-            if (r - l >= n - 2) continue;
-            int a = route[(l + n - 1) % n], b = route[l];
-            int c = route[r], d = route[(r + 1) % n];
-            double gain = D(a, b) + D(c, d) - D(a, c) - D(b, d);
-            if (!sa.Accept(gain)) continue;
-            System.Array.Reverse(route, l, r - l + 1);
-            cost -= gain;
-            if (cost < bestCost)
-            {
-                bestCost = cost;
-                System.Array.Copy(route, best, n);
+                if ((iter & 255) == 0)
+                {
+                    double progress = timer.Progress;
+                    if (progress >= 1) break;
+                    sa.Update(progress);
+                }
+                if (Propose() is Move m && sa.Accept(m.Gain)) Apply(m);
             }
         }
-        System.Console.WriteLine(string.Join(" ", best));
+        Output();
     }
+    #endregion
 }
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/Annealing.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/Annealing.cs
+#region 【固定】Annealing 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】近傍と改善量を計算し、受理したときの更新と最良解の保存を書く。
+// 例: var sa = new Annealing(100, 0.1); // ループ内で sa.Update(progress); if (sa.Accept(gain)) Apply();
+// 編集用テンプレート: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Anneal.cs
 // 最大化なら Accept(newScore - score)、最小化なら Accept(cost - newCost)。
 public sealed class Annealing
 {
@@ -110,7 +157,11 @@ public sealed class Annealing
         return Temperature * thresholds[x >> 16];
     }
 }
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/SearchTimer.cs
+#endregion
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/SearchTimer.cs
+#region 【固定】SearchTimer 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】制限時間をミリ秒で指定し、探索ループに終了判定を置く。
+// 例: var timer = new SearchTimer(1800); while (!timer.Expired()) { Step(); }
 // 生成時に開始。既存の Stopwatch を使う場合は第2引数に渡す（開始時点からの総予算）。
 public sealed class SearchTimer
 {
@@ -127,7 +178,11 @@ public sealed class SearchTimer
     public double Progress => System.Math.Min(1, Elapsed / limit);
     public bool Expired() => Elapsed >= limit;
 }
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.2.0/snippets/AhcRandom.cs
+#endregion
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/AhcRandom.cs
+#region 【固定】AhcRandom 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】乱数の種と候補数を決める。インスタンスはループ外で作る。
+// 例: var rnd = new AhcRandom(42); var (i, j) = rnd.Pair(n); var ids = rnd.Sample(n, k);
 // 固定 seed。Next の上限は含まない。
 public sealed class AhcRandom
 {
@@ -232,3 +287,4 @@ public sealed class AhcRandom
         }
     }
 }
+#endregion

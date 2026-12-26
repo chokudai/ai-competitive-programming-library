@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/GridBfs.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/GridBfs.cs
+#region 【固定】GridBfs 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】高さ・幅・壁判定・始点を指定する。
+// 例: var bfs = new GridBfs(h, w, i => wall[i]); bfs.Run([start]); var path = bfs.Path(goal);
 // 頂点番号 y * W + x。上下左右。壁は初期化時に除外、辺の通行条件は探索ごとに指定可能。
 public sealed class GridBfs
 {
@@ -64,3 +67,4 @@ public sealed class GridBfs
         return path;
     }
 }
+#endregion

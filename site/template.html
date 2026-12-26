@@ -25,6 +25,12 @@ code{font:13px monospace;color:#607776;overflow-wrap:anywhere}.row{gap:10px;flex
 [hidden]{display:none!important}dialog{width:min(94vw,920px);color:inherit;padding:22px}dialog::backdrop{background:#10283177}dialog h2{margin:0;flex:1}dialog p{margin:16px 0}pre{font:14px/1.6 monospace;overflow:auto;color:#d9f7eb;background:#112d31;border-radius:10px;padding:16px;max-height:55vh;tab-size:4}
 #toast{position:fixed;bottom:115px;left:50%;transform:translateX(-50%);background:#153835;color:white;padding:10px 20px;border-radius:9px;text-align:center;min-width:245px}footer{color:#586f70;font-size:13px;margin-top:22px}
 @media(max-width:730px){main,header>div{padding-inline:14px}.hero{padding:20px 0}.art,kbd,header code{display:none}.tools{margin-bottom:14px}nav{gap:2px}nav button{padding:5px 8px}article{padding:14px 10px;gap:10px}.info p{font-size:13px}.row{gap:4px 9px}.btn{padding:8px}.title{font-size:16px}article .btn svg{display:none}.bar{gap:10px;padding:10px}.bar span{font-size:11px}dialog{padding:12px}dialog h2{font-size:17px}input[type=search]{font-size:16px}.search{padding:0 10px}}
+#jump{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+#jump button,.template{padding:4px 8px;border-radius:5px;font-size:13px;font-weight:600}
+.template,.edit{color:#006048;background:#dcf6eb}.tune{color:#754500;background:#fff0cd}.fixed{color:#41546b;background:#e6ebf2}
+pre span{display:inline-block;font-weight:700;border-radius:3px;padding:1px 4px}
+dialog pre{max-height:45vh}dialog p{margin:10px 0}.info .template{margin-top:6px}
+@media(max-width:730px){#jump{max-height:128px;overflow:auto}.info .template{font-size:12px}dialog{max-height:95dvh}dialog pre{max-height:36dvh}}
 </style>
 <header><div><span class="logo">&lt;/&gt;</span>chokudai <code>/ ai-competitive-programming-library</code><a href="https://github.com/chokudai/ai-competitive-programming-library">GitHub ↗</a></div></header>
 <main>
@@ -38,10 +44,10 @@ code{font:13px monospace;color:#607776;overflow-wrap:anywhere}.row{gap:10px;flex
 <div class="tools"><span>検索例</span><button>木上ビーム</button><button>配列コピーが重い</button><button>局所解から抜けたい</button><button>マッチング</button></div>
 <nav><span id="count" aria-live="polite"></span></nav>
 <section id="list"></section>
-<footer>タイトルを押すと使い方とコードが開きます。完成例は単独で使う Program.cs です。<br>AI を用いて作成したコードです。大会開始前の公開版を使い、<a href="https://info.atcoder.jp/entry/short-ahc-llm-rules-ja">大会のルール</a>を確認してください。</footer>
+<footer>本体は Myon の外側にそのまま貼り付けます。完成例は【編集】と【調整】を自分の問題に合わせてください。<br>AI を用いて作成したコードです。大会開始前の公開版を使い、<a href="https://info.atcoder.jp/entry/short-ahc-llm-rules-ja">大会のルール</a>を確認してください。</footer>
 </main>
 <div class="bar" hidden><span></span><button id="reset">解除</button><button id="bundle" class="primary btn"></button></div>
-<dialog><div class="row"><h2></h2><button class="btn" id="close">閉じる ×</button></div><p></p><div class="row"><button class="primary btn" id="copy">コピー</button><a target="_blank" rel="noopener">出典 ↗</a></div><pre tabindex="0"></pre></dialog>
+<dialog><div class="row"><h2></h2><button class="btn" id="close">閉じる ×</button></div><p></p><div class="row"><button class="primary btn" id="copy">コピー</button><a target="_blank" rel="noopener">出典 ↗</a></div><div id="jump"></div><pre tabindex="0"></pre></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 const data=/*CATALOG*/;
@@ -49,10 +55,40 @@ const $=s=>document.querySelector(s), q=$('#q'), dialog=$('dialog'), chosen=new 
 let group='すべて', timeout;
 const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s._-]/g,'');
 const icon='<svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" fill="none"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M4 13H2V2H13V4"/></svg>';
+const templates={Annealing:'Anneal',BeamSearch:'Beam'};
+function openEntry(e){preview(e.title,e.hint,e.code,e.url)}
+function templateButton(name){
+ const b=document.createElement('button');b.className='template';b.textContent='編集用テンプレートを開く →';
+ b.onclick=()=>openEntry(data.find(e=>e.name===name));return b;
+}
 function preview(title,hint,code,url){
  $('h2').textContent=title; $('dialog p').textContent=hint;
  $('dialog a').hidden=!url; $('dialog a').href=url||'';
- $('pre').textContent=code; $('#copy').onclick=()=>copy(code);
+ const pre=$('pre'), jump=$('#jump');
+ pre.replaceChildren();jump.replaceChildren();
+ const entry=data.find(e=>e.url===url);
+ const example=entry?.group==='完成例';
+ $('#copy').textContent=!entry?'コピー':example?'1 ファイル全部をコピー':'固定クラスをコピー';
+ $('#copy').onclick=()=>copy(code);
+ const link=templates[entry?.name];
+ if(link)jump.append(templateButton(link));
+ if(!entry)pre.textContent=code;
+ else {
+  let offset=0;
+  for(const m of code.matchAll(/^[ \t]*#region (【(.+?)】)(.*)$/gm)){
+   pre.append(code.slice(offset,m.index));
+   const label=document.createElement('span');
+   label.className=m[2]==='固定'?'fixed':m[2]==='調整'?'tune':'edit';
+   label.textContent=m[0];pre.append(label);
+   offset=m.index+m[0].length;
+   if(!example)continue;
+   const b=document.createElement('button');b.className=label.className;
+   b.textContent=m[1]+m[3].split(' ｜')[0];
+   b.onclick=()=>{pre.scrollTop+=label.getBoundingClientRect().top-pre.getBoundingClientRect().top-8;pre.scrollLeft=0};
+   jump.append(b);
+  }
+  pre.append(code.slice(offset));
+ }
  if(!dialog.open)dialog.showModal();
  $('pre').scrollTo(0,0);
 }
@@ -87,7 +123,9 @@ function render(){
    '<div class="info"><div class="row"><span class="kind">'+e.group+'</span><button class="title">'+e.title+'</button><code>'+e.name+'.cs</code></div><p>'+e.desc+'</p></div><button class="btn">'+icon+'コピー</button>';
   const check=el.querySelector('input');
   if(check){check.checked=chosen.has(e);check.onchange=()=>{check.checked?chosen.add(e):chosen.delete(e);update()}}
-  el.querySelector('.title').onclick=()=>preview(e.title,e.hint,e.code,e.url);
+  el.querySelector('.title').onclick=()=>openEntry(e);
+  if(templates[e.name])el.querySelector('.info').append(templateButton(templates[e.name]));
+  el.querySelector('.btn').innerHTML=icon+(check?'本体コピー':'全部コピー');
   el.querySelector('.btn').onclick=()=>copy(e.code);
   list.append(el);
  }
@@ -103,5 +141,7 @@ $('#reset').onclick=()=>{chosen.clear();update();render()};
 q.oninput=render;
 document.onkeydown=e=>{if(e.key==='/'&&!dialog.open&&document.activeElement!==q){e.preventDefault();q.focus();q.select()}};
 render();
+function openHash(){const item=data.find(e=>'#'+e.name===location.hash);if(item)openEntry(item)}
+window.addEventListener('hashchange',openHash);openHash();
 </script>
 </html>

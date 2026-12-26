@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/WeightedPicker.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/WeightedPicker.cs
+#region 【固定】WeightedPicker 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】近傍の重みを指定し、選ばれた番号に対応する操作を書く。
+// 例: var pick = new WeightedPicker(7, 2, 1); int kind = pick.Pick(rnd.NextDouble());
 // 少数の近傍を重み付きで選ぶ。選択 O(log n)。重み 0 は選ばない。
 public sealed class WeightedPicker
 {
@@ -29,3 +32,4 @@ public sealed class WeightedPicker
         return l;
     }
 }
+#endregion

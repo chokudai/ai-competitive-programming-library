@@ -4,7 +4,16 @@
 
 C# / .NET 9。各 [snippets](snippets) のファイルを **先頭の出典 URL ごと Program.cs の末尾**（Myon クラスの外側）に貼る。追加の using、外部パッケージ、他のスニペットへの依存はない。
 
-最初から 1 ファイルで試すなら **[焼きなましの完成例](examples/Anneal.cs)** または **[ビームサーチの完成例](examples/Beam.cs)** を丸ごとコピーして、先頭の Myon を書き換える。必要なクラスはすでに下に入っている。
+最初から 1 ファイルで試すなら **[焼きなましの完成例](examples/Anneal.cs)** または **[ビームサーチの完成例](examples/Beam.cs)** を丸ごとコピーして、先頭の Myon の中で次の目印を探す。必要なクラスはすでに下に入っている。
+
+| 目印 | ビームサーチ | 焼きなまし |
+|---|---|---|
+| 【編集】 | ①状態と操作 ②入力 ③候補と評価 ④適用 ⑤出力 | ①入力と初期解 ②近傍と差分 ③更新と保存 ④出力 |
+| 【Tree 用】【Copy 用】 | Tree なら Undo、Copy なら Copy を実装。使わない方も宣言は残す | — |
+| 【調整】 | ビーム幅・方式・重複排除 | 時間・温度・乱数種 |
+| 【固定】 | Main と BeamSearch | Main と Annealing、SearchTimer、AhcRandom |
+
+[ビームの編集箇所へ](https://chokudai.github.io/ai-competitive-programming-library/#Beam) ／ [焼きなましの編集箇所へ](https://chokudai.github.io/ai-competitive-programming-library/#Anneal)。各見出しのボタンで該当コードに移動できる。エディタでは #region ごとに折りたためる。
 
 AI を使って作成したコード。コンテスト開始前に公開された版を使い、該当部分の URL コメントを残すこと。利用時は各大会の規定と [短期 AHC 生成 AI 利用ルール](https://info.atcoder.jp/entry/short-ahc-llm-rules-ja) を確認する。
 

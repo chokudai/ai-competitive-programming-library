@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/MultiStart.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/MultiStart.cs
+#region 【固定】MultiStart 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】Solve が進捗を確認しながら探索し、独立した (解, 評価値) を返すようにする。
+// 例: var best = MultiStart.Run<State>(4, 1800, (i, progress) => Solve(i, progress));
 // 総時間を残り回数で配分。run は (試行番号, その試行の進捗関数) を受け取る。
 // 最大化。各試行は独立した解を返す（同じ配列を使い回す場合は複製する）。
 public static class MultiStart
@@ -22,3 +25,4 @@ public static class MultiStart
         return best;
     }
 }
+#endregion

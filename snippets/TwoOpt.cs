@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/TwoOpt.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/TwoOpt.cs
+#region 【固定】TwoOpt 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】巡回順 route、対称距離関数 D と区間 [l,r] を用意する。
+// 例: double gain = TwoOpt.Gain(route, l, r, D); if (gain > 0) System.Array.Reverse(route, l, r-l+1);
 // 対称コストの巡回路。閉路末尾に始点を重複して置かない。[l, r] を反転。
 // gain > 0 なら短縮。sa.Accept(gain) なら System.Array.Reverse(route, l, r-l+1)。
 public static class TwoOpt
@@ -23,3 +26,4 @@ public static class TwoOpt
         System.Array.Reverse(route, a, n - a);
     }
 }
+#endregion

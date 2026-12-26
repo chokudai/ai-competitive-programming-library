@@ -1,65 +1,113 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/examples/Beam.cs
-// 例題：最大64マス。左上から K 歩、同じマスを踏まずに得点合計を最大化。
-// 入力 H W K、その後 H 行に各 W 個の整数。出力は移動先の一次元番号列。
-// このクラスだけ差し替えて使える。下の BeamSearch は共通。
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Beam.cs
+// 【編集】①～⑤ を自分の問題に置き換える。Tree は Undo、Copy は Copy を使う。
+// 【調整】探索幅・方式・重複排除。 【固定】Main と末尾の BeamSearch はそのまま。
+// 例題: H W K と H×W 個の得点。左上から再訪なしで K 歩。最大64マス。
 public class Myon
 {
-    const BeamSearch.Mode Mode = BeamSearch.Mode.Tree; // Copy に変更可能
+    #region 【調整】探索設定
+    const BeamSearch.Mode Mode = BeamSearch.Mode.Tree; // または BeamSearch.Mode.Copy
+    const int Width = 500;
+    const bool Deduplicate = true; // ハッシュを使わない場合は false
+    #endregion
+
+    #region 【編集】① 状態と操作
     sealed class State
     {
         public int Pos, Score;
         public ulong Used;
-        public State Copy() => (State)MemberwiseClone(); // 配列を持つなら別途複製する
     }
+    // Undo に必要な変更前の情報も持たせる。
     readonly record struct Move(int From, int To);
+    #endregion
 
-    public static void Main()
+    #region 【編集】② 入力・初期状態・探索の深さ
+    static int w;
+    static int[] value = null!;
+    static ulong[] keys = null!;
+
+    static (State Start, int Depth, double InitialScore) Init()
     {
         var input = System.Console.In.ReadToEnd().Split((char[]?)null, System.StringSplitOptions.RemoveEmptyEntries);
         int at = 0;
         int Read() => int.Parse(input[at++]);
-        int h = Read(), w = Read(), k = Read();
-        int[] value = new int[h * w];
+        int h = Read();
+        w = Read();
+        int k = Read();
+        value = new int[h * w];
         for (int i = 0; i < value.Length; ++i) value[i] = Read();
-        var start = new State { Used = 1, Score = value[0] };
-        var keys = new ulong[value.Length];
+        keys = new ulong[value.Length];
         var rng = new System.Random(1);
         for (int i = 0; i < keys.Length; ++i) keys[i] = (ulong)rng.NextInt64();
-
-        void Expand(State s, System.Action<Move, double, ulong> emit)
-        {
-            int v = s.Pos;
-            System.Span<int> dest = stackalloc int[] { v - w, v + w, v - 1, v + 1 };
-            for (int d = 0; d < 4; ++d)
-            {
-                int u = dest[d];
-                if (u < 0 || u >= value.Length) continue;
-                if (d == 2 && v % w == 0 || d == 3 && v % w == w - 1) continue;
-                if ((s.Used & (1UL << u)) != 0) continue;
-                ulong used = s.Used | (1UL << u);
-                emit(new Move(v, u), s.Score + value[u], used ^ keys[u]);
-            }
-        }
-        void Apply(State s, Move m)
-        {
-            s.Pos = m.To;
-            s.Score += value[m.To];
-            s.Used |= 1UL << m.To;
-        }
-        void Undo(State s, Move m)
-        {
-            s.Pos = m.From;
-            s.Score -= value[m.To];
-            s.Used ^= 1UL << m.To;
-        }
-
-        var result = BeamSearch.Run<State, Move>(start, k, 500, Mode, Expand, Apply,
-            clone: s => s.Copy(), undo: Undo, deduplicate: true, initialScore: start.Score);
-        System.Console.Error.WriteLine($"steps={result.Moves.Length} score={result.Score}");
-        System.Console.WriteLine(string.Join(" ", System.Array.ConvertAll(result.Moves, m => m.To)));
+        var start = new State { Used = 1, Score = value[0] };
+        return (start, k, start.Score);
     }
+    #endregion
+
+    #region 【編集】③ 候補生成・評価
+    // 合法手ごとに emit(操作, 遷移後の評価値, ハッシュ)。s は変更しない。
+    // 大きいほど良い。最小化なら -cost。Deduplicate が false ならハッシュは 0 でよい。
+    static void Expand(State s, System.Action<Move, double, ulong> emit)
+    {
+        int v = s.Pos;
+        System.Span<int> dest = stackalloc int[] { v - w, v + w, v - 1, v + 1 };
+        for (int d = 0; d < 4; ++d)
+        {
+            int u = dest[d];
+            if (u < 0 || u >= value.Length) continue;
+            if (d == 2 && v % w == 0 || d == 3 && v % w == w - 1) continue;
+            if ((s.Used & (1UL << u)) != 0) continue;
+            ulong used = s.Used | (1UL << u);
+            emit(new Move(v, u), s.Score + value[u], used ^ keys[u]);
+        }
+    }
+    #endregion
+
+    #region 【編集】④ 操作の適用
+    static void Apply(State s, Move m)
+    {
+        s.Pos = m.To;
+        s.Score += value[m.To];
+        s.Used |= 1UL << m.To;
+    }
+    #endregion
+
+    #region 【Tree 用】Undo ｜ Apply の全変更を戻す
+    static void Undo(State s, Move m)
+    {
+        s.Pos = m.From;
+        s.Score -= value[m.To];
+        s.Used ^= 1UL << m.To;
+    }
+    #endregion
+
+    #region 【Copy 用】Copy ｜ 変更する配列も複製する
+    static State Copy(State s) => new State { Pos = s.Pos, Score = s.Score, Used = s.Used };
+    #endregion
+
+    #region 【編集】⑤ 出力
+    static void Output(Move[] moves, double score)
+    {
+        System.Console.Error.WriteLine($"steps={moves.Length} score={score}");
+        System.Console.WriteLine(string.Join(" ", System.Array.ConvertAll(moves, m => m.To)));
+    }
+    #endregion
+
+    #region 【固定】探索の呼び出し
+    // 片方しか使わない場合も未使用メソッドの宣言は残す。中身は throw new System.NotImplementedException(); でよい。
+    public static void Main()
+    {
+        var (start, depth, score) = Init();
+        var result = BeamSearch.Run<State, Move>(start, depth, Width, Mode, Expand, Apply,
+            clone: Copy, undo: Undo, deduplicate: Deduplicate, initialScore: score);
+        Output(result.Moves, result.Score);
+    }
+    #endregion
 }
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.0.0/snippets/BeamSearch.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/BeamSearch.cs
+#region 【固定】BeamSearch 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】State・Move・候補生成・評価・状態更新を書く。Tree は Undo、Copy は複製が必要。
+// 例: var result = BeamSearch.Run<State, Move>(start, depth, width, BeamSearch.Mode.Tree, Expand, Apply, undo: Undo);
+// 編集用テンプレート: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/examples/Beam.cs
 // 固定深さ・最大化。expand(state, emit) 内で emit(操作, 遷移後の評価値, 遷移後のハッシュ)。
 // Copy は clone、Tree は undo が必要。Tree は初期状態を一時変更し、正常終了時に戻す。
 public static class BeamSearch
@@ -270,3 +318,4 @@ public static class BeamSearch
         return (moves, score);
     }
 }
+#endregion

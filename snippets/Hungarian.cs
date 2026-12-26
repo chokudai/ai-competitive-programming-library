@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.1.0/snippets/Hungarian.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/Hungarian.cs
+#region 【固定】Hungarian 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】各ペアのコストを long[,] に詰める。
+// 例: var (total, column) = Hungarian.Solve(cost); // i 行の相手は column[i]
 // n 行 m 列 (n <= m)。各行に異なる列を割り当て総コストを最小化。O(n^2 m)。
 // 負コスト可。中間値・合計が long に収まる範囲で使う。全辺が存在する前提。
 public static class Hungarian
@@ -51,3 +54,4 @@ public static class Hungarian
         return (-v[0], col);
     }
 }
+#endregion

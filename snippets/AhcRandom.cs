@@ -1,4 +1,7 @@
-// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.2.0/snippets/AhcRandom.cs
+// Source: https://github.com/chokudai/ai-competitive-programming-library/blob/v1.3.0/snippets/AhcRandom.cs
+#region 【固定】AhcRandom 本体 ｜ Myon の外にそのまま貼る
+// 【呼び出し側】乱数の種と候補数を決める。インスタンスはループ外で作る。
+// 例: var rnd = new AhcRandom(42); var (i, j) = rnd.Pair(n); var ids = rnd.Sample(n, k);
 // 固定 seed。Next の上限は含まない。
 public sealed class AhcRandom
 {
@@ -103,3 +106,4 @@ public sealed class AhcRandom
         }
     }
 }
+#endregion
