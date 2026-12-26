@@ -21,6 +21,9 @@ test "$(printf '2 2 2\n1 2\n3 4\n' | dotnet "$dll")" = '2 3'
 sed -i 's/const BeamSearch.Mode Mode = BeamSearch.Mode.Tree;/const BeamSearch.Mode Mode = BeamSearch.Mode.Copy;/' "$temp/Program.cs"
 dotnet build "$temp/Example.csproj" -c Release --nologo
 test "$(printf '2 2 2\n1 2\n3 4\n' | dotnet "$dll")" = '2 3'
-check_example Anneal Annealing SearchTimer AhcRandom
+check_example Anneal Annealing SearchTimer AhcRandom TwoOpt RouteOrder
 test "$(printf '4\n0 0\n1 1\n0 1\n1 0\n' | dotnet "$dll")" != '0 1 2 3'
+sed -i "s/Closed = true/Closed = false/;s/Start = -1, End = -1/Start = 3, End = 0/;s/Before = \[\]/Before = [(2, 1)]/;s/LimitMs = 1800/LimitMs = 50/" "$temp/Program.cs"
+dotnet build "$temp/Example.csproj" -c Release --nologo
+test "$(printf '4\n0 0\n1 1\n0 1\n1 0\n' | dotnet "$dll")" = "3 2 1 0"
 echo 'Examples passed'

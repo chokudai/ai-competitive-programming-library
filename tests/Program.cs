@@ -187,4 +187,52 @@ foreach (var (n,k) in new[] { (4,3), (10,9), (5,5) })
     }
     foreach (int f in freq) Check(Math.Abs(f - 100000/n) < 650);
 }
+for (int trial = 0; trial < 250; ++trial)
+{
+    int n = 1 + rnd.Next(12);
+    int[] seed = Enumerable.Range(0,n).ToArray();
+    rnd.Shuffle(seed);
+    int start = trial % 2 == 0 ? seed[0] : -1;
+    int end = trial % 4 >= 2 ? seed[^1] : -1;
+    var rules = new List<(int a,int b)>();
+    for (int i = 0; i < n; ++i)
+        for (int j = i+1; j < n; ++j)
+            if (rnd.Next(5) == 0) rules.Add((seed[i], seed[j]));
+    var order = new RouteOrder(n,start,end,rules.ToArray());
+    bool Valid(int[] route) => (start < 0 || route[0] == start) && (end < 0 || route[^1] == end)
+        && rules.All(p => Array.IndexOf(route,p.a) < Array.IndexOf(route,p.b));
+    Check(Valid(order.Route) && order.Route.Order().SequenceEqual(Enumerable.Range(0,n)));
+    order.SetRoute(seed);
+    double D(int i, int j) => (i-j)*(i-j);
+    double Cost(int[] a, bool closed) => Enumerable.Range(0,closed?n:n-1).Sum(i => D(a[i],a[(i+1)%n]));
+    for (int step = 0; step < 5; ++step)
+    {
+        var legal = new List<(int l,int r)>();
+        for (int l = 0; l < n; ++l)
+            for (int r = l+1; r < n; ++r)
+            {
+                var next = (int[])order.Route.Clone();
+                Array.Reverse(next,l,r-l+1);
+                Check(order.CanReverse(l,r) == Valid(next));
+                if (Valid(next)) legal.Add((l,r));
+                foreach (bool closed in new[] { true, false })
+                    Check(TwoOpt.Gain(order.Route,l,r,D,closed) == Cost(order.Route,closed)-Cost(next,closed));
+            }
+        if (legal.Count == 0) break;
+        var move = legal[rnd.Next(legal.Count)];
+        order.Reverse(move.l,move.r);
+        Check(Valid(order.Route));
+    }
+}
+var constraint = new RouteOrder(4, start:0, before:[(2,1)]);
+foreach (Action bad in new Action[] {
+    () => new RouteOrder(3, before:[(1,2),(2,1)]),
+    () => new RouteOrder(3, start:0, before:[(1,0)]),
+    () => new RouteOrder(3, end:2, before:[(2,0)]),
+    () => constraint.SetRoute([0,1,2,3]), () => constraint.SetRoute([0,2,2,1]),
+    () => constraint.Reverse(1,3) })
+{
+    try { bad(); throw new Exception("invalid route accepted"); }
+    catch (ArgumentException) {}
+}
 Console.WriteLine("All checks passed");

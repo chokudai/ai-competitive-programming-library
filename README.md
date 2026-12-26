@@ -11,7 +11,7 @@ C# / .NET 9。各 [snippets](snippets) のファイルを **先頭の出典 URL 
 | 【編集】 | ①状態と操作 ②入力 ③候補と評価 ④適用 ⑤出力 | ①入力と初期解 ②近傍と差分 ③更新と保存 ④出力 |
 | 【Tree 用】【Copy 用】 | Tree なら Undo、Copy なら Copy を実装。使わない方も宣言は残す | — |
 | 【調整】 | ビーム幅・方式・重複排除 | 時間・温度・乱数種 |
-| 【固定】 | Main と BeamSearch | Main と Annealing、SearchTimer、AhcRandom |
+| 【固定】 | Main と BeamSearch | Main と末尾の補助クラス |
 
 [ビームの編集箇所へ](https://chokudai.github.io/ai-competitive-programming-library/#Beam) ／ [焼きなましの編集箇所へ](https://chokudai.github.io/ai-competitive-programming-library/#Anneal)。各見出しのボタンで該当コードに移動できる。エディタでは #region ごとに折りたためる。
 
@@ -44,6 +44,22 @@ for (int iter = 0; ; ++iter)
 - 改善・同点は即受理。悪化幅 d のときは d < 温度 × (−log U) を判定する。−log U は静的な 65,536 要素の表（512 KiB）に一度だけ作る。Accept 内に Exp、Log、除算はない。確率は離散近似で、d が温度の約 11.78 倍を超える場合は受理しない。
 - Update は幾何冷却。Exp は温度更新時だけ。重い近傍なら更新間隔を狭める。典型的な悪化幅 d を確率 p で通したいときの温度は −d / log(p)。
 - 先に状態を変更して評価する場合は、棄却時に必ず戻す。最良解は別に保存する。[2-opt 例](examples/Anneal.cs) は距離 4 本で差分を計算する。
+
+## 制約付きの巡回セールスマン問題
+
+[1 ファイル版](https://chokudai.github.io/ai-competitive-programming-library/#Anneal) の【調整】だけで以下を指定できる。都市番号は 0 始まり。各都市を一度ずつ訪れ、出力の末尾には始点を重複させない。
+
+```cs
+const bool Closed = false; // 全都市を訪れれば終了。true なら最後から始点までの距離も加算
+const int Start = 0, End = -1; // 始点 0、終点自由。固定したい側に都市番号を指定
+static readonly (int, int)[] Before = [(2, 1), (1, 3)]; // 2 → 1 → 3。間に別の都市が入ってもよい
+```
+
+- 閉路で End を指定した場合は帰還直前の都市を固定する。順序制約の基準は出力の先頭。戻り先を始点にしたいときは Closed = true とし、End は自由にしてよい。
+- RouteOrder はトポロジカルソートで初期解を作る。循環や端点との矛盾があると例外。自作の初期解なら `order.SetRoute(initialRoute)` で組み込み制約を検査してから使える。
+- `order.CanReverse(l, r)` は O(1)。固定端点を動かす反転や、先行関係にある 2 都市が両方とも区間内に入る反転を除く。受理時は `order.Reverse(l, r)` を呼ぶ。順序制約があるときだけ O(N + 制約数) で判定表を再構築する。
+- 独自の反転条件は【任意】の `ExtraAllowed(l, r)` に書く。初期解もその条件を満たすように用意する。反転後の位置 i の都市は区間内なら `route[l + r - i]`、区間外なら `route[i]`。
+- 距離は対称とする。方向でコストが違う場合や時刻・積載量で費用が変わる場合は、差分評価も変更する。DoubleBridge は制約を検査しない。
 
 ## ビームサーチ · [BeamSearch.cs](snippets/BeamSearch.cs)
 
@@ -81,7 +97,8 @@ foreach (var m in result.Moves) Apply(initial, m);
 | [RollbackUnionFind.cs](snippets/RollbackUnionFind.cs) | 連結判定とサイズ管理。Snapshot から追加した辺を Rollback で取り消す |
 | [MultiStart.cs](snippets/MultiStart.cs) | 多点スタート。残り時間を再配分し、最大評価の試行を採用 |
 | [WeightedPicker.cs](snippets/WeightedPicker.cs) | 複数の近傍を任意の比率で選択 |
-| [TwoOpt.cs](snippets/TwoOpt.cs) | 対称巡回路の 2-opt 差分評価と double bridge キック |
+| [TwoOpt.cs](snippets/TwoOpt.cs) | 対称距離の開路・閉路の 2-opt 差分評価と制約なしの double bridge キック |
+| [RouteOrder.cs](snippets/RouteOrder.cs) | 端点と先行関係を守る初期解構築・反転判定 |
 | [UndoArray.cs](snippets/UndoArray.cs) | 配列への変更だけを記録してまとめて取り消す |
 | [VisitStamp.cs](snippets/VisitStamp.cs) | 世代番号で visited の初期化を省略 |
 | [Hungarian.cs](snippets/Hungarian.cs) | 最小費用の一対一割当。長方形にも対応 |
