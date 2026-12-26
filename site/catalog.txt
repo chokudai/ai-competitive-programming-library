@@ -10,7 +10,7 @@ VisitStamp|状態管理|訪問配列の高速クリア|世代番号で探索済�
 GridBfs|グラフ|グリッド BFS|壁を除いた近傍を事前計算。複数の始点から距離と経路を求める。|幅優先探索 最短経路 最短距離 経路復元 迷路 マス 盤面 4近傍 多始点 地図 探索|grid.Run([start]) の後 grid.Path(goal) で両端を含む経路。到達不能なら空配列。頂点番号は y * W + x。
 Hungarian|グラフ|最小費用割当|人と仕事、荷物と目的地などを、重複なしで最適に組み合わせる。|ハンガリアン法 ハンガリー法 割り当て 割当問題 二部グラフ マッチング assignment 最小コスト 最大重み ペアリング|Hungarian.Solve(cost) に long[,] を渡す。行数は列数以下。戻り値 Column[i] は i 行の割当先。最大化ならコストの符号を反転。
 RollbackUnionFind|グラフ|巻き戻せる Union-Find|辺を仮に追加して連結性や成分サイズを調べ、元に戻す。|DSU union find 連結判定 連結成分 木 森 閉路検出 ロールバック undo rollback|int mark = uf.Snapshot(); 以降に加えた辺を uf.Rollback(mark) でまとめて取り消す。任意の辺の削除には非対応。
-AhcRandom|基本|高速乱数|固定シードで再現できる乱数、異なる 2 点の抽出、シャッフル。|rng random splitmix64 乱択 順列 swap スワップ ペア seed ランダム選択|rnd.Next(n) は上限を含まない。var (i, j) = rnd.Pair(n) は n ≥ 2 が必要。
+AhcRandom|基本|高速乱数|固定シードで再現できる乱数、重複なしで K 個の整数を抽出、シャッフル。|rng random splitmix64 乱択 順列 swap スワップ ペア seed ランダム選択 Sample N以下の整数K個 K個選ぶ 重複なし 非復元抽出 サンプリング 異なる2点 複数点 一様抽出|rnd.Pair(n) は異なる 2 点。rnd.Sample(n, k) は 0～n−1、rnd.SampleInclusive(1, n, k) は 1～n から重複なしで k 個。配列を再利用するなら rnd.Sample(n, buffer)。
 SearchTimer|基本|時間管理|残りミリ秒と進捗率を取得。探索の打ち切りや温度管理に使う。|タイマー stopwatch 制限時間 TLE 時間配分 経過時間 焼きなまし|new SearchTimer(1800) で開始。開始済み Stopwatch は第 2 引数に渡す。timer.Progress は 0～1。
 Anneal|完成例|焼きなましで巡回路を短縮|2-opt、差分評価、ベスト解保存までを含む Program.cs。|SA TSP 2opt 巡回セールスマン サンプル 使用例 テンプレート|丸ごと 1 ファイルで実行可能。入力は N と N 組の整数座標。先頭の Myon を書き換える。
 Beam|完成例|ビームサーチで盤面を探索|候補生成から操作列の復元まで。モードを変えて両方式を試せる。|木上ビーム 差分ビーム グリッド サンプル 使用例 テンプレート beam search|丸ごと 1 ファイルで実行可能。入力は H W K と H×W 個の整数得点。64 マス以下。左上から再訪なしで K 歩進む。

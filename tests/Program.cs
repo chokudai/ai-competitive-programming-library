@@ -154,4 +154,37 @@ for (int t = 0; t < 120; ++t)
     TwoOpt.DoubleBridge(tour,2,5,9);
     Check(tour.SequenceEqual(old[..2].Concat(old[9..]).Concat(old[5..9]).Concat(old[2..5])));
 }
+var sampler = new AhcRandom(123);
+var mirror = new AhcRandom(123);
+foreach (int n in new[] { 0, 1, 2, 8, 9, 10, 30, 100, int.MaxValue })
+{
+    for (int k = 0; k <= Math.Min(n, 100); ++k)
+    {
+        var buf = new int[k+2];
+        sampler.Sample(n, buf.AsSpan(1,k));
+        var sample = mirror.Sample(n,k);
+        Check(buf[0] == 0 && buf[^1] == 0 && buf.AsSpan(1,k).SequenceEqual(sample));
+        Check(sample.Length == k && sample.Distinct().Count() == k && sample.All(x => x >= 0 && x < n));
+    }
+}
+Check(sampler.SampleInclusive(1, 10, 10).Order().SequenceEqual(Enumerable.Range(1,10)));
+Check(sampler.SampleInclusive(-4, 4, 9).Order().SequenceEqual(Enumerable.Range(-4,9)));
+Check(sampler.SampleInclusive(int.MaxValue, int.MaxValue, 1)[0] == int.MaxValue);
+foreach (Action bad in new Action[] { () => sampler.Sample(3,4), () => sampler.Sample(1,-1),
+    () => sampler.Sample(2,new int[3]), () => sampler.SampleInclusive(5,2,0) })
+{
+    try { bad(); throw new Exception("invalid sample accepted"); }
+    catch (ArgumentOutOfRangeException) {}
+}
+foreach (var (n,k) in new[] { (4,3), (10,9), (5,5) })
+{
+    int[,] freq = new int[k,n];
+    var buf = new int[k];
+    for (int t = 0; t < 100000; ++t)
+    {
+        sampler.Sample(n, buf);
+        for (int i = 0; i < k; ++i) freq[i,buf[i]]++;
+    }
+    foreach (int f in freq) Check(Math.Abs(f - 100000/n) < 650);
+}
 Console.WriteLine("All checks passed");

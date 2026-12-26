@@ -64,7 +64,7 @@ foreach (var m in result.Moves) Apply(initial, m);
 
 | ファイル | 用途 |
 |---|---|
-| [AhcRandom.cs](snippets/AhcRandom.cs) | 固定 seed。Next(n) は 0 以上 n 未満、Pair(n) は異なる 2 添字。Shuffle、NextULong、NextDouble |
+| [AhcRandom.cs](snippets/AhcRandom.cs) | 固定 seed。Next(n) は 0 以上 n 未満、Pair(n) は異なる 2 添字。Sample で重複なしの k 個、Shuffle、NextULong、NextDouble |
 | [SearchTimer.cs](snippets/SearchTimer.cs) | new SearchTimer(1800) で開始。Progress は 0～1、Remaining はミリ秒。stop: timer.Expired |
 | [IntSet.cs](snippets/IntSet.cs) | 整数集合の追加・削除・添字アクセス・全消去が O(1)。候補集合からランダム抽出 |
 | [Zobrist.cs](snippets/Zobrist.cs) | 盤面のハッシュ。h = z.Change(h, i, oldValue, newValue) で差分更新 |
@@ -76,6 +76,19 @@ foreach (var m in result.Moves) Apply(initial, m);
 | [UndoArray.cs](snippets/UndoArray.cs) | 配列への変更だけを記録してまとめて取り消す |
 | [VisitStamp.cs](snippets/VisitStamp.cs) | 世代番号で visited の初期化を省略 |
 | [Hungarian.cs](snippets/Hungarian.cs) | 最小費用の一対一割当。長方形にも対応 |
+
+## 異なる整数を k 個引く
+
+```cs
+var rnd = new AhcRandom(42);
+int[] indices = rnd.Sample(n, k);              // 0 ～ n-1
+int[] ids = rnd.SampleInclusive(1, n, k);      // 1 ～ n
+int[] values = rnd.SampleInclusive(0, n, k);   // 0 ～ n
+int[] buffer = new int[k];                    // ループの外で確保
+rnd.Sample(n, buffer);                        // 0 ～ n-1 から buffer.Length 個
+```
+
+順序もランダム。k は 0 以上、候補数以下。SampleInclusive の候補数は 1 ～ int.MaxValue。小さい k（8 以下）と全件抽出は作業領域不要。それ以外は辞書を使い回し、期待 O(k) 時間。昇順が必要なら抽出後に Array.Sort(indices)。
 
 ## 探索の工夫と参考記事
 
